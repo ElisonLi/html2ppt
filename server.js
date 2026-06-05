@@ -2,6 +2,7 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { mergePptx } = require('./merge-pptx.js');
 
 const app = express();
 const PORT = 3001;
@@ -259,6 +260,70 @@ app.post('/api/projects/:name/export', (req, res) => {
   });
 
   res.json({ success: true, count: results.length, files: results });
+});
+
+
+// ============ PPTX 合并 API ============
+
+const MERGE_DIR = path.join(__dirname, 'merged');
+if (!fs.existsSync(MERGE_DIR)) fs.mkdirSync(MERGE_DIR, { recursive: true });
+
+app.post('/api/merge-pptx', express.json(), async (req, res) => {
+  try {
+    const { fileNames } = req.body;
+    if (!fileNames || !Array.isArray(fileNames) || fileNames.length < 2) {
+      return res.status(400).json({ error: '\u8bf7\u9009\u62e9\u81f3\u5c112\u4e2aPPT\u6587\u4ef6' });
+    }
+    const inputPaths = fileNames.map(name => {
+      const p = path.join(MODIFIED_DIR, name.replace('.html', '.pptx').replace('.pptx', '.pptx'));
+      return p;
+    });
+    // PPTX files are generated client-side, not on server
+    // We need to receive the actual PPTX blobs from the client
+    // So we'll use a different approach: receive files via multipart
+    res.status(400).json({ error: '\u8bf7\u4f7f\u7528\u6587\u4ef6\u4e0a\u4f20\u65b9\u5f0f' });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Merge uploaded PPTX files
+const mergeUpload = multer({
+  storage: multer.diskStorage({
+    destination: MERGE_DIR,
+    filename: (req, file, cb) => cb(null, file.originalname)
+  }),
+  limits: { fileSize: 100 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    cb(null, path.extname(file.originalname).toLowerCase() === '.pptx');
+  }
+});
+
+app.post('/api/merge-pptx/upload', mergeUpload.array('pptxFiles', 40), async (req, res) => {
+  try {
+    if (!req.files || req.files.length < 2) {
+      return res.status(400).json({ error: '\u8bf7\u4e0a\u4f20\u81f3\u5c112\u4e2aPPTX\u6587\u4ef6' });
+    }
+    // Sort by originalname to maintain order
+    const sortedFiles = req.files.sort((a, b) => a.originalname.localeCompare(b.originalname));
+    const inputPaths = sortedFiles.map(f => f.path);
+    const outputPath = path.join(MERGE_DIR, '\u5408\u5e76\u6f14\u793a\u6587\u7a3f.pptx');
+    
+    await mergePptx(inputPaths, outputPath);
+    
+    // Clean up input files
+    inputPaths.forEach(p => { try { fs.unlinkSync(p); } catch(e) {} });
+    
+    res.json({ success: true, downloadUrl: '/api/merge-pptx/download', fileName: '\u5408\u5e76\u6f14\u793a\u6587\u7a3f.pptx' });
+  } catch (e) {
+    res.status(500).json({ error: '\u5408\u5e76\u5931\u8d25: ' + e.message });
+  }
+});
+
+app.get('/api/merge-pptx/download', (req, res) => {
+  const filePath = path.join(MERGE_DIR, '\u5408\u5e76\u6f14\u793a\u6587\u7a3f.pptx');
+  if (!fs.existsSync(filePath)) return res.status(404).send('\u6587\u4ef6\u4e0d\u5b58\u5728');
+  res.download(filePath, '\u5408\u5e76\u6f14\u793a\u6587\u7a3f.pptx');
 });
 
 app.listen(PORT, () => {

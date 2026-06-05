@@ -1,14 +1,10 @@
 ﻿node_modules/
 uploads/
 modified/
+merged/
+projects/
+temp/
 *.pptx
 package-lock.json
 .DS_Store
 Thumbs.db
-
-cleanup.js
-cleanup2.js
-test2.js
-test_export.js
-e2e.js
-temp/

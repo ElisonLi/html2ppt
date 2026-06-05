@@ -273,6 +273,7 @@
     <div class="actions" id="actions" style="display:none;">
       <button class="btn btn-secondary" onclick="clearAll()">清空</button>
       <button class="btn btn-primary" id="convertBtn" onclick="startConvert()">转换全部为PPT</button>
+      <button class="btn btn-secondary" id="mergeBtn" onclick="mergeAllPptx()" style="display:none;">合并为一个PPT</button>
     </div>
 
     <div class="progress-bar" id="progressBar">
@@ -284,6 +285,10 @@
       <p class="success" id="resultText"></p>
     </div>
 
+    <div class="result" id="mergeResult" style="display:none;margin-top:16px;">
+      <p class="success" id="mergeResultText"></p>
+      <button class="btn btn-primary" id="mergeDownloadBtn" onclick="downloadMerged()" style="display:none;margin-top:12px;">下载合并后的PPT</button>
+    </div>
     <div id="iframeContainer" style="position:relative;"></div>
   </div>
 
@@ -400,6 +405,7 @@
       }
       barFill.style.width = '100%';
       progressText.textContent = '全部转换完成！';
+        if (successCount >= 2) document.getElementById('mergeBtn').style.display = 'inline-block';
       convertBtn.disabled = false;
       result.classList.add('show');
       resultText.textContent = '成功转换 ' + successCount + '/' + uploadedFiles.length + ' 个文件';
@@ -428,8 +434,8 @@
                   clearInterval(checkInterval);
                   win.exportPPT().then(function(blob) {
                     clearTimeout(timeout);
-                    setTimeout(function() { iframeContainer.removeChild(iframe); }, 500);
                     resolve(blob);
+                    setTimeout(function() { iframeContainer.removeChild(iframe); }, 500);
                   }).catch(function(err) { clearTimeout(timeout); reject(err); });
                 }
               } catch (err) {}
@@ -592,10 +598,54 @@
         }
         barFill.style.width = '100%';
         progressText.textContent = '全部转换完成！';
+        if (successCount >= 2) document.getElementById('mergeBtn').style.display = 'inline-block';
         convertBtn.disabled = false;
         result.classList.add('show');
         resultText.textContent = '成功转换 ' + successCount + '/' + uploadedFiles.length + ' 个文件';
+        if (successCount >= 2) document.getElementById('mergeBtn').style.display = 'inline-block';
       } catch (e) { alert('操作失败: ' + e.message); }
+    }
+
+    async function mergeAllPptx() {
+                              var blobCount = Object.keys(convertedBlobs).length;
+            if (blobCount < 2) { alert('请先转换至少2个PPT文件'); return; }
+      var mergeBtn = document.getElementById('mergeBtn');
+      mergeBtn.disabled = true;
+      mergeBtn.textContent = '合并中...';
+      try {
+        var formData = new FormData();
+        for (var i = 0; i < uploadedFiles.length; i++) {
+          if (convertedBlobs[i]) {
+            var seq = String(i + 1).padStart(2, '0');
+            var pptxFile = new File([convertedBlobs[i]], seq + '.pptx', { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+            formData.append('pptxFiles', pptxFile);
+          }
+        }
+                var resp = await fetch('/api/merge-pptx/upload', { method: 'POST', body: formData });
+                var data = await resp.json();
+                if (!resp.ok) { alert(data.error || '合并失败'); return; }
+        var mergeResult = document.getElementById('mergeResult');
+        var mergeResultText = document.getElementById('mergeResultText');
+        var mergeDownloadBtn = document.getElementById('mergeDownloadBtn');
+        mergeResult.style.display = 'block';
+        mergeResultText.textContent = '合并成功！共 ' + blobCount + ' 个PPT已合并为一个文件';
+        mergeDownloadBtn.style.display = 'inline-block';
+        mergeDownloadBtn.setAttribute('data-filename', data.fileName);
+      } catch (e) {
+        alert('合并失败: ' + e.message);
+      } finally {
+        mergeBtn.disabled = false;
+        mergeBtn.textContent = '合并为一个PPT';
+              }
+    }
+
+    function downloadMerged() {
+      var a = document.createElement('a');
+      a.href = '/api/merge-pptx/download';
+      a.download = '合并演示文稿.pptx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
   </script>
 </body>
