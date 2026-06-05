@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -153,20 +153,116 @@
 
     .hidden-iframe { position: absolute; width: 1280px; height: 720px; left: -9999px; top: -9999px; visibility: hidden; }
 
+    /* 模式切换 */
+    .mode-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 24px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 14px 20px;
+      font-size: 15px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: #666;
+      font-weight: 500;
+    }
+    .mode-tab:hover { background: #f0f4ff; }
+    .mode-tab.active {
+      background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+      color: #fff;
+    }
+
+    /* 项目管理 */
+    .project-section { margin-bottom: 24px; }
+    .project-create { background: #fff; border-radius: 12px; padding: 24px; }
+    .project-create h3 { font-size: 18px; margin-bottom: 16px; color: #333; }
+    .project-create-form { display: flex; gap: 12px; }
+    .project-create-form input {
+      flex: 1; padding: 10px 16px; border: 2px solid #e0e0e0;
+      border-radius: 8px; font-size: 14px; outline: none; transition: border-color 0.3s;
+    }
+    .project-create-form input:focus { border-color: #4361ee; }
+    .project-editor { background: #fff; border-radius: 12px; padding: 24px; }
+    .project-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .project-header-bar h3 { font-size: 18px; color: #333; }
+    .project-file-count { background: #4361ee; color: #fff; padding: 4px 14px; border-radius: 20px; font-size: 13px; }
+    .project-files-list { margin-bottom: 20px; }
+    .project-file-item { display: flex; align-items: center; padding: 8px 14px; background: #f0f4ff; border-radius: 8px; margin-bottom: 6px; font-size: 14px; }
+    .project-file-item .seq { background: #4361ee; color: #fff; border-radius: 6px; padding: 2px 10px; font-size: 12px; margin-right: 12px; min-width: 32px; text-align: center; }
+    .project-file-item .fname { flex: 1; color: #555; }
+    .project-file-item .time { color: #999; font-size: 12px; }
+    .html-editor-card { background: #f8f9fa; border-radius: 12px; padding: 20px; border: 2px dashed #ddd; }
+    .editor-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .editor-header input { flex: 1; padding: 8px 14px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; outline: none; }
+    .editor-header input:focus { border-color: #4361ee; }
+    .editor-header .file-seq { background: #4361ee; color: #fff; border-radius: 6px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+    .html-editor-card textarea {
+      width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 8px;
+      font-family: Consolas, Monaco, Courier New, monospace; font-size: 13px;
+      line-height: 1.6; resize: vertical; outline: none; transition: border-color 0.3s; tab-size: 2;
+    }
+    .html-editor-card textarea:focus { border-color: #4361ee; }
+    .editor-actions { margin-top: 14px; display: flex; gap: 12px; }
+    .btn-danger { background: #e74c3c; color: #fff; }
+    .btn-danger:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(231,76,60,0.3); }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>HTML 转 PPT 工具</h1>
-    <p>上传HTML文件，自动转换为PPT文档</p>
+    <p>上传HTML文件或在线创建项目，自动转换为PPT文档</p>
   </div>
 
   <div class="container">
+    <!-- 模式切换 -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="upload" onclick="switchMode('upload')">📁 上传文件</button>
+      <button class="mode-tab" data-mode="project" onclick="switchMode('project')">📝 新建项目</button>
+    </div>
+
+    <!-- 上传区域 -->
     <div class="upload-area" id="uploadArea">
       <div class="icon">📂</div>
       <h3>点击或拖拽上传HTML文件</h3>
       <p>支持同时上传最多40个HTML文件</p>
       <input type="file" id="fileInput" accept=".html" multiple hidden>
+    </div>
+
+    <!-- 项目管理区域 -->
+    <div class="project-section" id="projectSection" style="display:none;">
+      <div class="project-create" id="projectCreate">
+        <h3>新建项目</h3>
+        <div class="project-create-form">
+          <input type="text" id="projectNameInput" placeholder="请输入项目名称，例如：我的演示文稿" maxlength="50">
+          <button class="btn btn-primary" onclick="createProject()">创建项目</button>
+        </div>
+      </div>
+      <div class="project-editor" id="projectEditor" style="display:none;">
+        <div class="project-header-bar">
+          <h3 id="projectTitle">项目：xxx</h3>
+          <span class="project-file-count" id="projectFileCount">已添加 0 个文件</span>
+        </div>
+        <div class="project-files-list" id="projectFilesList"></div>
+        <div class="html-editor-card" id="htmlEditorCard">
+          <div class="editor-header">
+            <input type="text" id="newFileName" placeholder="文件名（可选），留空自动生成" maxlength="30">
+            <span class="file-seq" id="editorSeq">#01</span>
+          </div>
+          <textarea id="htmlCodeInput" placeholder="粘贴 HTML 代码到这里..." rows="16"></textarea>
+          <div class="editor-actions">
+            <button class="btn btn-primary" onclick="addHtmlFile()">📄 添加此文件</button>
+            <button class="btn btn-danger" onclick="finishProject()">🏁 结束项目</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="file-list" id="fileList">
@@ -181,47 +277,65 @@
 
     <div class="progress-bar" id="progressBar">
       <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
-      <div class="text" id="progressText">准备中...</div>
+      <div class="text" id="progressText"></div>
     </div>
 
     <div class="result" id="result">
       <p class="success" id="resultText"></p>
     </div>
+
+    <div id="iframeContainer" style="position:relative;"></div>
   </div>
 
-  <div id="iframeContainer"></div>
-
   <script>
-    const uploadArea = document.getElementById('uploadArea');
-    const fileInput = document.getElementById('fileInput');
-    const fileList = document.getElementById('fileList');
-    const fileItems = document.getElementById('fileItems');
-    const fileCount = document.getElementById('fileCount');
-    const actions = document.getElementById('actions');
-    const convertBtn = document.getElementById('convertBtn');
-    const progressBar = document.getElementById('progressBar');
-    const barFill = document.getElementById('barFill');
-    const progressText = document.getElementById('progressText');
-    const result = document.getElementById('result');
-    const resultText = document.getElementById('resultText');
-    const iframeContainer = document.getElementById('iframeContainer');
+    var uploadArea = document.getElementById('uploadArea');
+    var fileInput = document.getElementById('fileInput');
+    var fileList = document.getElementById('fileList');
+    var fileItems = document.getElementById('fileItems');
+    var fileCount = document.getElementById('fileCount');
+    var actions = document.getElementById('actions');
+    var convertBtn = document.getElementById('convertBtn');
+    var progressBar = document.getElementById('progressBar');
+    var barFill = document.getElementById('barFill');
+    var progressText = document.getElementById('progressText');
+    var result = document.getElementById('result');
+    var resultText = document.getElementById('resultText');
+    var iframeContainer = document.getElementById('iframeContainer');
 
-    let uploadedFiles = [];
-    let convertedBlobs = {};
+    var uploadedFiles = [];
+    var convertedBlobs = {};
 
-    // 拖拽
-    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
-    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
-    uploadArea.addEventListener('drop', e => {
+    function switchMode(mode) {
+      document.querySelectorAll('.mode-tab').forEach(function(t) { t.classList.remove('active'); });
+      document.querySelector('[data-mode="' + mode + '"]').classList.add('active');
+      if (mode === 'upload') {
+        uploadArea.style.display = '';
+        var fl = document.getElementById('fileList');
+        if (fl && fl.classList.contains('show')) fl.style.display = 'block';
+        document.getElementById('projectSection').style.display = 'none';
+      } else {
+        uploadArea.style.display = 'none';
+        var fl = document.getElementById('fileList');
+        if (fl) fl.style.display = 'none';
+        actions.style.display = 'none';
+        progressBar.classList.remove('show');
+        result.classList.remove('show');
+        document.getElementById('projectSection').style.display = 'block';
+      }
+    }
+
+    uploadArea.addEventListener('dragover', function(e) { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+    uploadArea.addEventListener('dragleave', function() { uploadArea.classList.remove('drag-over'); });
+    uploadArea.addEventListener('drop', function(e) {
       e.preventDefault();
       uploadArea.classList.remove('drag-over');
       handleFiles(e.dataTransfer.files);
     });
-    uploadArea.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+    uploadArea.addEventListener('click', function() { fileInput.click(); });
+    fileInput.addEventListener('change', function() { handleFiles(fileInput.files); });
 
     function handleFiles(files) {
-      const htmlFiles = Array.from(files).filter(f => f.name.endsWith('.html')).slice(0, 40);
+      var htmlFiles = Array.from(files).filter(function(f) { return f.name.endsWith('.html'); }).slice(0, 40);
       if (htmlFiles.length === 0) return alert('请选择HTML文件');
       uploadedFiles = htmlFiles;
       renderFileList();
@@ -230,12 +344,13 @@
     function renderFileList() {
       convertedBlobs = {};
       fileItems.innerHTML = '';
-      uploadedFiles.forEach((f, i) => {
-        const seq = String(i + 1).padStart(2, '0');
-        fileItems.innerHTML += `<div class="file-item"><span class="seq">${seq}</span><span class="name">${f.name}</span><span class="status" id="status-${i}">待转换</span><button class="dl-btn" id="dl-${i}" title="下载 ${seq}.pptx" onclick="downloadSingle(${i},'${seq}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div>`;
+      uploadedFiles.forEach(function(f, i) {
+        var seq = String(i + 1).padStart(2, '0');
+        fileItems.innerHTML += '<div class="file-item"><span class="seq">' + seq + '</span><span class="name">' + f.name + '</span><span class="status" id="status-' + i + '">待转换</span><button class="dl-btn" id="dl-' + i + '" title="下载 ' + seq + '.pptx" onclick="downloadSingle(' + i + ',\'' + seq + '\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button></div>';
       });
       fileCount.textContent = uploadedFiles.length;
       fileList.classList.add('show');
+      fileList.style.display = 'block';
       actions.style.display = 'block';
       result.classList.remove('show');
     }
@@ -245,6 +360,7 @@
       convertedBlobs = {};
       fileInput.value = '';
       fileList.classList.remove('show');
+      fileList.style.display = 'none';
       actions.style.display = 'none';
       progressBar.classList.remove('show');
       result.classList.remove('show');
@@ -252,12 +368,9 @@
     }
 
     function downloadSingle(index, seq) {
-      const blob = convertedBlobs[index];
-      if (blob) {
-        downloadBlob(blob, `${seq}.pptx`);
-      } else {
-        alert('该文件尚未转换完成');
-      }
+      var blob = convertedBlobs[index];
+      if (blob) { downloadBlob(blob, seq + '.pptx'); }
+      else { alert('该文件尚未转换完成'); }
     }
 
     async function startConvert() {
@@ -266,129 +379,101 @@
       progressBar.classList.add('show');
       result.classList.remove('show');
       iframeContainer.innerHTML = '';
-
-      let successCount = 0;
-
-      for (let i = 0; i < uploadedFiles.length; i++) {
-        const seq = String(i + 1).padStart(2, '0');
-        const pct = Math.round(((i) / uploadedFiles.length) * 100);
-        barFill.style.width = pct + '%';
-        progressText.textContent = `正在转换第 ${i + 1}/${uploadedFiles.length} 个: ${uploadedFiles[i].name}`;
-        document.getElementById(`status-${i}`).textContent = '转换中...';
-
+      var successCount = 0;
+      for (var i = 0; i < uploadedFiles.length; i++) {
+        var seq = String(i + 1).padStart(2, '0');
+        barFill.style.width = Math.round((i / uploadedFiles.length) * 100) + '%';
+        progressText.textContent = '正在转换第 ' + (i + 1) + '/' + uploadedFiles.length + ' 个: ' + uploadedFiles[i].name;
+        document.getElementById('status-' + i).textContent = '转换中...';
         try {
-          const blob = await convertFile(uploadedFiles[i], seq, i);
-          if (blob) {
-            convertedBlobs[i] = blob;
-          }
-          document.getElementById(`status-${i}`).textContent = '已完成';
-          document.getElementById(`status-${i}`).style.color = '#2ecc71';
-          document.getElementById(`dl-${i}`).classList.add('show');
+          var blob = await convertFile(uploadedFiles[i], seq, i);
+          if (blob) convertedBlobs[i] = blob;
+          document.getElementById('status-' + i).textContent = '已完成';
+          document.getElementById('status-' + i).style.color = '#2ecc71';
+          document.getElementById('dl-' + i).classList.add('show');
           successCount++;
         } catch (e) {
-          document.getElementById(`status-${i}`).textContent = '失败: ' + e.message;
-          document.getElementById(`status-${i}`).style.color = '#e74c3c';
+          document.getElementById('status-' + i).textContent = '失败: ' + e.message;
+          document.getElementById('status-' + i).style.color = '#e74c3c';
         }
-
-        // 等待下载触发
         await sleep(1500);
       }
-
       barFill.style.width = '100%';
       progressText.textContent = '全部转换完成！';
       convertBtn.disabled = false;
       result.classList.add('show');
-      resultText.textContent = `成功转换 ${successCount}/${uploadedFiles.length} 个文件`;
+      resultText.textContent = '成功转换 ' + successCount + '/' + uploadedFiles.length + ' 个文件';
     }
 
     function convertFile(file, seq, index) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
         reader.onload = function(e) {
-          let html = e.target.result;
-
-          // 注入导出按钮和脚本（隐藏按钮，自动触发）
-          const injectCode = `
-<button id="exportBtn" style="display:none;"></button>
-<script src="/dom-to-pptx.js"><\/script>
-<script>
-  window._pptxReady = true;
-  async function exportPPT() {
-    try {
-      const blob = await domToPptx.exportToPptx('.slide-container', { fileName: '${seq}.pptx', author: 'HTML2PPT', skipDownload: true });
-      return blob;
-    } catch(err) {
-      console.error('PPT导出失败:', err);
-      throw err;
-    }
-  }
-<\/script>`;
-
-          if (html.includes('</body>')) {
-            html = html.replace('</body>', injectCode + '\n</body>');
-          } else {
-            html += injectCode;
-          }
-
-          // 使用iframe加载修改后的HTML
-          const iframe = document.createElement('iframe');
+          var html = e.target.result;
+          var injectCode = '\n<button id="exportBtn" style="display:none;"></button>\n<script src="/dom-to-pptx.js"><\/script>\n<script>\n  window._pptxReady = true;\n  async function exportPPT() {\n    try {\n      var blob = await domToPptx.exportToPptx(\'.slide-container\', { fileName: \'' + seq + '.pptx\', author: \'HTML2PPT\', skipDownload: true });\n      return blob;\n    } catch(err) { throw err; }\n  }\n<\/script>';
+          if (html.includes('</body>')) { html = html.replace('</body>', injectCode + '\n</body>'); }
+          else { html += injectCode; }
+          var iframe = document.createElement('iframe');
           iframe.className = 'hidden-iframe';
           iframeContainer.appendChild(iframe);
-
-          const timeout = setTimeout(() => {
-            reject(new Error('加载超时'));
-          }, 60000);
-
+          var timeout = setTimeout(function() { reject(new Error('加载超时')); }, 60000);
           iframe.onload = function() {
-            // 等待dom-to-pptx.js加载完成
-            let checkCount = 0;
-            const checkInterval = setInterval(() => {
+            var checkCount = 0;
+            var checkInterval = setInterval(function() {
               checkCount++;
-              if (checkCount > 40) {
-                clearInterval(checkInterval);
-                clearTimeout(timeout);
-                reject(new Error('脚本加载超时'));
-                return;
-              }
-
+              if (checkCount > 40) { clearInterval(checkInterval); clearTimeout(timeout); reject(new Error('脚本加载超时')); return; }
               try {
-                const win = iframe.contentWindow;
+                var win = iframe.contentWindow;
                 if (win._pptxReady && win.domToPptx && typeof win.exportPPT === 'function') {
                   clearInterval(checkInterval);
-                  win.exportPPT().then(blob => {
+                  win.exportPPT().then(function(blob) {
                     clearTimeout(timeout);
-                    setTimeout(() => {
-                      iframeContainer.removeChild(iframe);
-                    }, 500);
+                    setTimeout(function() { iframeContainer.removeChild(iframe); }, 500);
                     resolve(blob);
-                  }).catch(err => {
-                    clearTimeout(timeout);
-                    reject(err);
-                  });
+                  }).catch(function(err) { clearTimeout(timeout); reject(err); });
                 }
-              } catch (err) {
-                // 跨域问题，忽略继续检查
-              }
+              } catch (err) {}
             }, 500);
           };
-
-          iframe.onerror = function() {
-            clearTimeout(timeout);
-            reject(new Error('页面加载失败'));
-          };
-
-          // 使用srcdoc加载HTML内容（保持同源）
+          iframe.onerror = function() { clearTimeout(timeout); reject(new Error('页面加载失败')); };
           iframe.srcdoc = html;
         };
-
-        reader.onerror = () => reject(new Error('文件读取失败'));
+        reader.onerror = function() { reject(new Error('文件读取失败')); };
         reader.readAsText(file);
       });
     }
 
+    function convertFromUrl(url, seq) {
+      return new Promise(function(resolve, reject) {
+        var iframe = document.createElement('iframe');
+        iframe.className = 'hidden-iframe';
+        iframeContainer.appendChild(iframe);
+        var timeout = setTimeout(function() { reject(new Error('加载超时')); }, 60000);
+        iframe.onload = function() {
+          var checkCount = 0;
+          var checkInterval = setInterval(function() {
+            checkCount++;
+            if (checkCount > 40) { clearInterval(checkInterval); clearTimeout(timeout); reject(new Error('脚本加载超时')); return; }
+            try {
+              var win = iframe.contentWindow;
+              if (win._pptxReady && win.domToPptx && typeof win.exportPPT === 'function') {
+                clearInterval(checkInterval);
+                win.exportPPT().then(function(blob) {
+                  clearTimeout(timeout);
+                  setTimeout(function() { iframeContainer.removeChild(iframe); }, 500);
+                  resolve(blob);
+                }).catch(function(err) { clearTimeout(timeout); reject(err); });
+              }
+            } catch (err) {}
+          }, 500);
+        };
+        iframe.onerror = function() { clearTimeout(timeout); reject(new Error('页面加载失败')); };
+        iframe.src = url;
+      });
+    }
     function downloadBlob(blob, fileName) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
       a.href = url;
       a.download = fileName;
       document.body.appendChild(a);
@@ -397,8 +482,120 @@
       URL.revokeObjectURL(url);
     }
 
-    function sleep(ms) {
-      return new Promise(r => setTimeout(r, ms));
+    function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+    var currentProject = null;
+
+    async function createProject() {
+      var name = document.getElementById('projectNameInput').value.trim();
+      if (!name) { alert('请输入项目名称'); return; }
+      try {
+        var resp = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }) });
+        var data = await resp.json();
+        if (!resp.ok) { alert(data.error || '创建失败'); return; }
+        currentProject = data.project;
+        document.getElementById('projectCreate').style.display = 'none';
+        document.getElementById('projectEditor').style.display = 'block';
+        document.getElementById('projectTitle').textContent = '项目：' + data.project.displayName;
+        updateEditorSeq();
+        renderProjectFiles();
+        document.getElementById('htmlCodeInput').focus();
+      } catch (e) { alert('创建项目失败: ' + e.message); }
+    }
+
+    function updateEditorSeq() {
+      var count = currentProject ? currentProject.files.length : 0;
+      document.getElementById('editorSeq').textContent = '#' + String(count + 1).padStart(2, '0');
+      document.getElementById('projectFileCount').textContent = '已添加 ' + count + ' 个文件';
+    }
+
+    function renderProjectFiles() {
+      var container = document.getElementById('projectFilesList');
+      if (!currentProject || currentProject.files.length === 0) {
+        container.innerHTML = '<p style="color:#999;font-size:13px;padding:8px 0;">还没有添加文件，请在下方编辑器中粘贴 HTML 代码</p>';
+        return;
+      }
+      container.innerHTML = currentProject.files.map(function(f) {
+        return '<div class="project-file-item"><span class="seq">' + f.seq + '</span><span class="fname">' + f.fileName + '</span><span class="time">' + new Date(f.createdAt).toLocaleTimeString() + '</span></div>';
+      }).join('');
+    }
+
+    async function addHtmlFile() {
+      if (!currentProject) return;
+      var fileName = document.getElementById('newFileName').value.trim();
+      var htmlContent = document.getElementById('htmlCodeInput').value;
+      if (!htmlContent.trim()) { alert('请输入 HTML 代码'); return; }
+      try {
+        var resp = await fetch('/api/projects/' + currentProject.name + '/files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fileName: fileName, htmlContent: htmlContent }) });
+        var data = await resp.json();
+        if (!resp.ok) { alert(data.error || '添加失败'); return; }
+        currentProject.files.push(data.file);
+        document.getElementById('newFileName').value = '';
+        document.getElementById('htmlCodeInput').value = '';
+        renderProjectFiles();
+        updateEditorSeq();
+        document.getElementById('htmlCodeInput').focus();
+      } catch (e) { alert('添加文件失败: ' + e.message); }
+    }
+
+    async function finishProject() {
+      if (!currentProject) return;
+      if (currentProject.files.length === 0) { alert('项目中还没有任何文件，请先添加至少一个 HTML 文件'); return; }
+      if (!confirm('确定结束项目吗？结束后将无法再添加新文件。')) return;
+      try {
+        // 1. 结束项目
+        var resp = await fetch('/api/projects/' + currentProject.name + '/finish', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        var data = await resp.json();
+        if (!resp.ok) { alert(data.error || '操作失败'); return; }
+        currentProject = data.project;
+
+        // 2. 把项目HTML保存到uploads/并注入脚本到modified/（与本地上传完全一致）
+        var exportResp = await fetch('/api/projects/' + currentProject.name + '/export', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+        var exportData = await exportResp.json();
+        if (!exportData.success) { alert('导出失败'); return; }
+
+        // 3. 获取文件列表，标记为已完成
+        uploadedFiles = [];
+        convertedBlobs = {};
+        for (var i = 0; i < exportData.files.length; i++) {
+          var f = exportData.files[i];
+          uploadedFiles.push({ name: f.original, url: '/convert/' + f.modified });
+        }
+
+        // 4. 切换到上传模式并显示文件列表
+        switchMode('upload');
+        renderFileList();
+
+        // 5. 直接用iframe.src逐个转换
+        convertBtn.disabled = true;
+        progressBar.classList.add('show');
+        result.classList.remove('show');
+        iframeContainer.innerHTML = '';
+        var successCount = 0;
+        for (var i = 0; i < uploadedFiles.length; i++) {
+          var seq = String(i + 1).padStart(2, '0');
+          barFill.style.width = Math.round((i / uploadedFiles.length) * 100) + '%';
+          progressText.textContent = '正在转换第 ' + (i + 1) + '/' + uploadedFiles.length + ' 个';
+          document.getElementById('status-' + i).textContent = '转换中...';
+          try {
+            var blob = await convertFromUrl(uploadedFiles[i].url, seq);
+            if (blob) convertedBlobs[i] = blob;
+            document.getElementById('status-' + i).textContent = '已完成';
+            document.getElementById('status-' + i).style.color = '#2ecc71';
+            document.getElementById('dl-' + i).classList.add('show');
+            successCount++;
+          } catch (e) {
+            document.getElementById('status-' + i).textContent = '失败: ' + e.message;
+            document.getElementById('status-' + i).style.color = '#e74c3c';
+          }
+          await sleep(1500);
+        }
+        barFill.style.width = '100%';
+        progressText.textContent = '全部转换完成！';
+        convertBtn.disabled = false;
+        result.classList.add('show');
+        resultText.textContent = '成功转换 ' + successCount + '/' + uploadedFiles.length + ' 个文件';
+      } catch (e) { alert('操作失败: ' + e.message); }
     }
   </script>
 </body>

@@ -1,0 +1,24 @@
+{
+  "name": "工业4_0灌装仿真产线实操流程PPT2",
+  "displayName": "工业4.0灌装仿真产线实操流程PPT2",
+  "createdAt": "2026-06-05T05:36:36.400Z",
+  "finished": true,
+  "files": [
+    {
+      "seq": "01",
+      "fileName": "slide-01.html",
+      "createdAt": "2026-06-05T05:36:40.710Z"
+    },
+    {
+      "seq": "02",
+      "fileName": "slide-02.html",
+      "createdAt": "2026-06-05T05:36:45.126Z"
+    },
+    {
+      "seq": "03",
+      "fileName": "slide-03.html",
+      "createdAt": "2026-06-05T05:36:50.253Z"
+    }
+  ],
+  "finishedAt": "2026-06-05T05:36:52.658Z"
+}

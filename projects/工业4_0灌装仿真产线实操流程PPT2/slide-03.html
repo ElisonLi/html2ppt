@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>课程整体结构 - 虚拟仿真产线应用实训</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        @import url("https://www.genspark.ai/image_placeholder.png");
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            overflow: hidden;
+        }
+        
+        .slide-container {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            overflow: hidden;
+            padding: 40px;
+        }
+        
+        .slide-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6 0%, #1e40af 100%);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .header-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        
+        .header-subtitle {
+            font-size: 16px;
+            color: #64748b;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            height: calc(100% - 120px);
+        }
+        
+        .modules-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .module-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        .module-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .module-number {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .module-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        
+        .module-desc {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+        
+        .module-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .feature-tag {
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #475569;
+        }
+        
+        .flow-arrow {
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #3b82f6;
+            font-size: 24px;
+            z-index: 10;
+        }
+        
+        .module-card:last-child .flow-arrow {
+            display: none;
+        }
+        
+        .process-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-top: 10px;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .flow-icon {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 2px solid #e2e8f0;
+        }
+        
+        .flow-text {
+            font-size: 14px;
+            color: #64748b;
+            text-align: center;
+        }
+        
+        .flow-connector {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6 0%, #1e40af 100%);
+            margin-top: -30px;
+        }
+        
+        .bottom-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #64748b;
+        }
+        
+        .info-item i {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<div class="header">
+<div class="header-left">
+<div class="header-icon">
+<i class="fas fa-sitemap"></i>
+</div>
+<div>
+<div class="header-title">课程整体结构</div>
+<div class="header-subtitle">四大模块，循序渐进掌握虚拟仿真产线应用</div>
+</div>
+</div>
+<div class="header-right">
+<div style="font-size: 14px; color: #64748b;">
+<i class="fas fa-clock"></i> 预计学时：20课时
+                </div>
+</div>
+</div>
+<div class="main-content">
+<div class="modules-container" style="height: 280px;">
+<div class="module-card">
+<div class="module-header">
+<div class="module-number">1</div>
+<div class="module-title">PLC虚拟环境创建</div>
+</div>
+<div class="module-desc">配置PLCSIM虚拟网卡，批量创建5个S7-1500 PLC实例，完成程序下载与通信测试。</div>
+<div class="module-features">
+<span class="feature-tag">虚拟网卡配置</span>
+<span class="feature-tag">PLC实例创建</span>
+<span class="feature-tag">程序下载</span>
+</div>
+</div>
+<div class="module-card">
+<div class="module-header">
+<div class="module-number">2</div>
+<div class="module-title">数据上传流程</div>
+</div>
+<div class="module-desc">使用Node-RED实现PLC数据采集、格式化、过滤，通过MQTT上传至MES系统。</div>
+<div class="module-features">
+<span class="feature-tag">Node-RED配置</span>
+<span class="feature-tag">数据采集</span>
+<span class="feature-tag">MQTT通信</span>
+</div>
+</div>
+<div class="module-card">
+<div class="module-header">
+<div class="module-number">3</div>
+<div class="module-title">虚拟产线配置</div>
+</div>
+<div class="module-desc">启动虚拟仿真场景，配置MES_Scene，测试完整工艺流程，验证产线运行状态。</div>
+<div class="module-features">
+<span class="feature-tag">场景导入</span>
+<span class="feature-tag">流程测试</span>
+<span class="feature-tag">状态监控</span>
+</div>
+</div>
+<div class="module-card">
+<div class="module-header">
+<div class="module-number">4</div>
+<div class="module-title">产线工艺介绍</div>
+</div>
+<div class="module-desc">介绍五站点工艺流程，包括料盒供应、分拣翻转、模拟灌装、装盖称重、立体仓库。</div>
+<div class="module-features">
+<span class="feature-tag">五站点工艺</span>
+<span class="feature-tag">流程讲解</span>
+<span class="feature-tag">实训操作</span>
+</div>
+</div>
+</div>
+<div class="process-flow">
+<div class="flow-step">
+<div class="flow-icon">
+<i class="fas fa-network-wired"></i>
+</div>
+<div class="flow-text">网络配置</div>
+</div>
+<div class="flow-connector"></div>
+<div class="flow-step">
+<div class="flow-icon">
+<i class="fas fa-microchip"></i>
+</div>
+<div class="flow-text">PLC通信</div>
+</div>
+<div class="flow-connector"></div>
+<div class="flow-step">
+<div class="flow-icon">
+<i class="fas fa-database"></i>
+</div>
+<div class="flow-text">数据采集</div>
+</div>
+<div class="flow-connector"></div>
+<div class="flow-step">
+<div class="flow-icon">
+<i class="fas fa-cloud"></i>
+</div>
+<div class="flow-text">MES上传</div>
+</div>
+<div class="flow-connector"></div>
+<div class="flow-step">
+<div class="flow-icon">
+<i class="fas fa-cogs"></i>
+</div>
+<div class="flow-text">产线运行</div>
+</div>
+</div>
+<div class="bottom-info">
+<div class="info-item">
+<i class="fas fa-info-circle"></i>
+<span>本课程适合高职智能制造/自动化专业学生，包含理论讲解和实操演练</span>
+</div>
+<div class="info-item">
+<i class="fas fa-check-circle"></i>
+<span>完成本课程后可获得实训证书</span>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>
